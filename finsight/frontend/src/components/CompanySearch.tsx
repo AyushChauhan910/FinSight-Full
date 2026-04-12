@@ -27,6 +27,7 @@ export const CompanySearch: React.FC<Props> = ({ onCompanySelected, indexedCompa
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [jobStatus, setJobStatus] = useState<IngestJobStatus | null>(null);
   const [isIngesting, setIsIngesting] = useState(false);
+  const [isWakingBackend, setIsWakingBackend] = useState(false);
   const [error, setError] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const pollRef = useRef<NodeJS.Timeout | null>(null);
@@ -49,17 +50,20 @@ export const CompanySearch: React.FC<Props> = ({ onCompanySelected, indexedCompa
         if (status.status === 'complete' && status.result) {
           clearInterval(pollRef.current!);
           setIsIngesting(false);
+          setIsWakingBackend(false);
           const stats = await api.getCompanyStats(tickerVal);
           setIndexedCompanies([...indexedCompanies.filter(c => c.ticker !== tickerVal), stats]);
           onCompanySelected(tickerVal, stats);
         } else if (status.status === 'error') {
           clearInterval(pollRef.current!);
           setIsIngesting(false);
+          setIsWakingBackend(false);
           setError(status.error || 'Ingestion failed');
         }
       } catch (e) {
         clearInterval(pollRef.current!);
         setIsIngesting(false);
+        setIsWakingBackend(false);
       }
     }, 2000);
   }, [indexedCompanies, onCompanySelected, setIndexedCompanies]);
@@ -68,14 +72,16 @@ export const CompanySearch: React.FC<Props> = ({ onCompanySelected, indexedCompa
     if (!ticker.trim()) return;
     setError('');
     setIsIngesting(true);
+    setIsWakingBackend(false);
     setJobStatus({ job_id: '', status: 'queued' });
     try {
-      const { job_id } = await api.ingestCompany(ticker, 3);
+      const { job_id } = await api.ingestCompany(ticker, 3, setIsWakingBackend);
       setJobStatus({ job_id, status: 'running', progress: 0 });
       pollStatus(job_id, ticker);
     } catch (e: any) {
       setError(e.message);
       setIsIngesting(false);
+      setIsWakingBackend(false);
     }
   };
 
@@ -154,7 +160,7 @@ export const CompanySearch: React.FC<Props> = ({ onCompanySelected, indexedCompa
                 <svg width="12" height="12" viewBox="0 0 24 24" style={{ animation: 'spin-slow 1s linear infinite' }}>
                   <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" fill="none" strokeDasharray="40 20"/>
                 </svg>
-                INDEXING
+                {isWakingBackend ? 'WAKING BACKEND' : 'INDEXING'}
               </span>
             ) : 'ANALYZE'}
           </button>
@@ -195,7 +201,7 @@ export const CompanySearch: React.FC<Props> = ({ onCompanySelected, indexedCompa
         <div style={{ animation: 'fadeInUp 0.3s ease' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--cyan)' }}>
-              {jobStatus.status === 'queued' ? '● QUEUED' : '● INDEXING FILINGS'}
+              {isWakingBackend ? '● WAKING HUGGING FACE SPACE' : jobStatus.status === 'queued' ? '● QUEUED' : '● INDEXING FILINGS'}
             </span>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>{progressPct}%</span>
           </div>
@@ -209,7 +215,9 @@ export const CompanySearch: React.FC<Props> = ({ onCompanySelected, indexedCompa
             }}/>
           </div>
           <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--text-muted)' }}>
-            Fetching SEC EDGAR filings → parsing → embedding → storing in ChromaDB
+            {isWakingBackend
+              ? 'Starting the sleeping Hugging Face backend before analysis begins'
+              : 'Fetching SEC EDGAR filings → parsing → embedding → storing in ChromaDB'}
           </div>
         </div>
       )}
