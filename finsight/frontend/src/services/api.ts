@@ -1,4 +1,20 @@
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+const COLD_START_RETRY_STATUSES = new Set([502, 503, 504]);
+const COLD_START_MAX_ATTEMPTS = 12;
+const COLD_START_RETRY_DELAY_MS = 5000;
+
+class APIError extends Error {
+  constructor(message: string, public status?: number) {
+    super(message);
+    this.name = 'APIError';
+  }
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+type ColdStartStateHandler = (isWakingUp: boolean) => void;
 
 export interface IngestionResult {
   ticker: string;
@@ -94,23 +110,79 @@ export interface Citation {
 }
 
 class APIService {
-  private async request<T>(path: string, options?: RequestInit): Promise<T> {
+  private async fetchJson<T>(path: string, options?: RequestInit): Promise<T> {
     const res = await fetch(`${BASE_URL}${path}`, {
       headers: { 'Content-Type': 'application/json', ...options?.headers },
       ...options,
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error(err.detail || `HTTP ${res.status}`);
+      throw new APIError(err.detail || `HTTP ${res.status}`, res.status);
     }
     return res.json();
   }
 
-  async ingestCompany(ticker: string, years = 3): Promise<{ job_id: string; status: string }> {
+  private shouldRetryColdStart(error: unknown): boolean {
+    if (error instanceof APIError) {
+      return COLD_START_RETRY_STATUSES.has(error.status ?? 0);
+    }
+    return error instanceof TypeError;
+  }
+
+  private async pingHealth(): Promise<void> {
+    try {
+      await fetch(`${BASE_URL}/health`, { cache: 'no-store' });
+    } catch {
+      // Best-effort ping to wake a sleeping Hugging Face Space.
+    }
+  }
+
+  private async request<T>(
+    path: string,
+    options?: RequestInit,
+    retryOnColdStart = false,
+    onColdStartStateChange?: ColdStartStateHandler
+  ): Promise<T> {
+    let reportedColdStart = false;
+    for (let attempt = 1; attempt <= COLD_START_MAX_ATTEMPTS; attempt += 1) {
+      try {
+        const result = await this.fetchJson<T>(path, options);
+        if (reportedColdStart) onColdStartStateChange?.(false);
+        return result;
+      } catch (error) {
+        if (!retryOnColdStart || !this.shouldRetryColdStart(error)) {
+          if (reportedColdStart) onColdStartStateChange?.(false);
+          throw error;
+        }
+
+        if (attempt === COLD_START_MAX_ATTEMPTS) {
+          if (reportedColdStart) onColdStartStateChange?.(false);
+          throw new Error(
+            'The Hugging Face backend is still waking up. Please wait a bit and try analyzing the company again.'
+          );
+        }
+
+        if (!reportedColdStart) {
+          reportedColdStart = true;
+          onColdStartStateChange?.(true);
+        }
+        await this.pingHealth();
+        await sleep(COLD_START_RETRY_DELAY_MS);
+      }
+    }
+
+    throw new Error('Request failed');
+  }
+
+  async ingestCompany(
+    ticker: string,
+    years = 3,
+    onColdStartStateChange?: ColdStartStateHandler
+  ): Promise<{ job_id: string; status: string }> {
     return this.request('/api/research/ingest', {
       method: 'POST',
       body: JSON.stringify({ ticker: ticker.toUpperCase(), years }),
-    });
+    }, true, onColdStartStateChange);
   }
 
   async getJobStatus(jobId: string): Promise<IngestJobStatus> {
