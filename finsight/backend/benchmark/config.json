@@ -1,0 +1,16 @@
+{
+  "filing": {
+    "company": "Apple Inc.",
+    "ticker": "AAPL",
+    "form_type": "10-K",
+    "filing_date": "2023-11-03",
+    "accession_number": "0000320193-23-000106",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+    "local_path": "data/raw/AAPL/aapl-20230930.htm"
+  },
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "chunk_size": 1000,
+  "chunk_overlap": 200,
+  "index_dir": "chroma_benchmark",
+  "collection": "benchmark_aapl_fy2023"
+}

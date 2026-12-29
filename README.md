@@ -133,6 +133,7 @@ finsight/
 │   ├── scripts/
 │   │   ├── benchmark.py             # Old evaluation script (being replaced)
 │   │   └── qa_dataset.json          # Original QA pairs (AAPL 2023, being audited)
+│   ├── benchmark/                   # New benchmark (in progress)
 │   ├── tests/                       # Offline tests (no API key needed)
 │   ├── Dockerfile
 │   └── requirements.txt
@@ -262,6 +263,15 @@ numbers should not be used.
 
 The replacement will score all 50 questions on Apple's fiscal 2023 10-K against fair
 baselines, and will publish the raw answers so the scores can be re-checked.
+
+Built so far, in `backend/benchmark/`:
+
+- `ingest.py` indexes exactly one filing (accession `0000320193-23-000106`) into its own
+  index, separate from the app's collections. Running it again adds no duplicates.
+  It needs `SEC_USER_AGENT` (your name and contact address, which SEC requires):
+  `python -m benchmark.ingest`
+- `score.py` marks an answer correct, wrong or "needs review" by fixed rules, with no
+  model judging. It reads only the `FINAL ANSWER:` line and checks value and unit.
 
 Offline tests:
 
