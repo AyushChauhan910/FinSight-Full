@@ -173,3 +173,6 @@ error.txt
 error_utf8.txt
 .env
 finsight/frontend/node_modules
+
+# Benchmark index (rebuilt by benchmark/ingest.py)
+finsight/backend/chroma_benchmark

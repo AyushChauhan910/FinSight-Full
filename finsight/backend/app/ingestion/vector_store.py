@@ -196,6 +196,11 @@ class VectorStoreManager:
             "sections": sorted(sections),
         }
 
+    def delete_filing(self, ticker: str, form_type: str, filing_date: str) -> None:
+        self._get_store(ticker)._collection.delete(
+            where={"$and": [{"form_type": form_type}, {"filing_date": filing_date}]}
+        )
+
     def delete_company(self, ticker: str) -> None:
         store = self._get_store(ticker)
         collection = store._collection

@@ -101,6 +101,8 @@ class IngestionPipeline:
                                 f"{filing.form_type} ({filing.filing_date})"
                             )
 
+                        # replace any earlier copy of this filing before adding it
+                        self._vector_store.delete_filing(ticker, filing.form_type, filing.filing_date)
                         stats = self._vector_store.upsert_chunks(chunks)
                         total_tokens += stats["tokens_embedded"]
                         all_chunks.extend(chunks)

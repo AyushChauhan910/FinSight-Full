@@ -1,6 +1,6 @@
+import hashlib
 import logging
 import re
-import uuid
 from typing import Any
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -8,29 +8,10 @@ from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
-SECTION_PATTERNS: dict[str, re.Pattern[str]] = {
-    "Risk Factors": re.compile(
-        r"(?:item\s*1a[\.\s]*:?[\s]*risk\s*factors|"
-        r"risk\s*factors)",
-        re.IGNORECASE,
-    ),
-    "MD&A": re.compile(
-        r"(?:item\s*7[\.\s]*:?[\s]*management.s\s*discussion\s*and\s*analysis|"
-        r"management.s\s*discussion\s*and\s*analysis\s*of\s*financial\s*(?:condition|results))",
-        re.IGNORECASE,
-    ),
-    "Financial Statements": re.compile(
-        r"(?:item\s*8[\.\s]*:?[\s]*financial\s*statements|"
-        r"consolidated\s*balance\s*sheets|"
-        r"consolidated\s*statements?\s*of\s*(?:income|operations|earnings))",
-        re.IGNORECASE,
-    ),
-    "Business Overview": re.compile(
-        r"(?:item\s*1[\.\s]*:?[\s]*(?:business|description\s*of\s*(?:the\s*)?business)|"
-        r"business\s*overview)",
-        re.IGNORECASE,
-    ),
-}
+# A heading such as "Item 1A. Risk Factors". Sections are decided by the title, not the
+# number, because 10-K and 10-Q filings number their items differently.
+ITEM_HEADING = re.compile(r"^item\s*\d+[a-c]?\s*[.:\-\u2014|]", re.IGNORECASE)
+MAX_HEADING_CHARS = 160
 
 BOILERPLATE_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"^table\s+of\s+contents?$", re.IGNORECASE),
@@ -42,7 +23,8 @@ BOILERPLATE_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"^signature\s+page$", re.IGNORECASE),
 ]
 
-MIN_BOILERPLATE_LINES = 5
+# only short standalone lines are dropped, never a paragraph that happens to start this way
+MAX_BOILERPLATE_CHARS = 80
 
 
 class ChunkMetadata(BaseModel):
@@ -72,44 +54,49 @@ class DocumentProcessor:
             separators=["\n\n", "\n", ". ", " ", ""],
         )
 
-    def _detect_section(self, text: str) -> str:
-        for section_name, pattern in SECTION_PATTERNS.items():
-            if pattern.search(text):
-                return section_name
+    def _heading_section(self, line: str) -> str | None:
+        """Return the section a heading line starts, or None if the line is not a heading."""
+        match = ITEM_HEADING.match(line)
+        # table-of-contents rows end in a page number
+        if not match or len(line) > MAX_HEADING_CHARS or line[-1].isdigit():
+            return None
+        title = line[match.end():].replace("|", " ").strip().lower()
+        if "risk factors" in title:
+            return "Risk Factors"
+        if "management" in title and "discussion" in title:
+            return "MD&A"
+        if "financial statements" in title:
+            return "Financial Statements"
+        if title.startswith("business"):
+            return "Business Overview"
         return "General"
+
+    def _split_sections(self, text: str) -> list[tuple[str, str]]:
+        sections: list[tuple[str, str]] = []
+        name = "General"
+        lines: list[str] = []
+        for line in text.split("\n"):
+            heading = self._heading_section(line)
+            if heading and heading != name:
+                sections.append((name, "\n".join(lines)))
+                name, lines = heading, []
+            lines.append(line)
+        sections.append((name, "\n".join(lines)))
+        return [(n, body) for n, body in sections if body.strip()]
 
     def _estimate_tokens(self, text: str) -> int:
         return max(1, len(text) // 4)
 
     def _filter_boilerplate(self, text: str) -> str:
-        lines = text.split("\n")
-        filtered: list[str] = []
-        i = 0
-
-        while i < len(lines):
-            line = lines[i].strip()
-            is_boilerplate = False
-
-            for pattern in BOILERPLATE_PATTERNS:
-                if pattern.search(line):
-                    is_boilerplate = True
-                    break
-
-            if is_boilerplate:
-                skip_count = 0
-                j = i + 1
-                while j < len(lines) and skip_count < MIN_BOILERPLATE_LINES:
-                    if lines[j].strip():
-                        skip_count += 1
-                    j += 1
-                i = j
+        kept = []
+        for line in text.split("\n"):
+            stripped = line.strip()
+            if len(stripped) <= MAX_BOILERPLATE_CHARS and any(
+                pattern.search(stripped) for pattern in BOILERPLATE_PATTERNS
+            ):
                 continue
-
-            if line:
-                filtered.append(line)
-            i += 1
-
-        return "\n".join(filtered)
+            kept.append(stripped)  # blank lines are kept: they mark paragraphs and tables
+        return "\n".join(kept)
 
     def chunk_document(
         self,
@@ -128,20 +115,22 @@ class DocumentProcessor:
 
         cleaned = self._filter_boilerplate(text)
 
-        raw_chunks = self._splitter.split_text(cleaned)
+        raw_chunks = [
+            (section, chunk_text.strip())
+            for section, body in self._split_sections(cleaned)
+            for chunk_text in self._splitter.split_text(body)
+            if chunk_text.strip()
+        ]
         logger.info("Split into %d raw chunks", len(raw_chunks))
 
         chunks: list[DocumentChunk] = []
-        for chunk_text in raw_chunks:
-            chunk_text = chunk_text.strip()
-            if not chunk_text:
-                continue
-
-            section = self._detect_section(chunk_text)
+        for index, (section, chunk_text) in enumerate(raw_chunks):
             token_count = self._estimate_tokens(chunk_text)
+            # same filing and text give the same ID, so ingesting twice adds no duplicates
+            key = f"{ticker.upper()}|{form_type}|{filing_date}|{index}|{chunk_text}"
 
             chunk = DocumentChunk(
-                chunk_id=str(uuid.uuid4()),
+                chunk_id=hashlib.sha256(key.encode("utf-8")).hexdigest()[:32],
                 text=chunk_text,
                 metadata=ChunkMetadata(
                     ticker=ticker.upper(),

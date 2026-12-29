@@ -1,7 +1,7 @@
 import logging
-import traceback
 import uuid
 
+from langchain_core.callbacks import get_usage_metadata_callback
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 
@@ -19,16 +19,6 @@ from pydantic import BaseModel
 logger = logging.getLogger(__name__)
 
 
-def _minimal_report(answer: str, ticker: str) -> dict:
-    return {
-        "executive_summary": (answer or "")[:1200] or f"No analysis available for {ticker}.",
-        "key_metrics": [],
-        "risk_factors": [],
-        "yoy_analysis": [],
-        "investment_thesis": {"bull_case": [], "bear_case": []},
-    }
-
-
 class AgentResult(BaseModel):
     answer: str
     report: dict
@@ -36,6 +26,8 @@ class AgentResult(BaseModel):
     citations: list[dict]
     iterations_used: int
     tokens_used: int
+    retrieved_chunk_ids: list[str] = []
+    inconsistencies: list[dict] = []
 
 
 def _should_retry(state: ResearchState) -> str:
@@ -45,7 +37,7 @@ def _should_retry(state: ResearchState) -> str:
 
     if inconsistencies and iteration < max_iter:
         return "analyst"
-    return "report_generator"
+    return "report_generator" if state.get("include_report", True) else "end"
 
 
 def _build_graph() -> StateGraph:
@@ -69,6 +61,7 @@ def _build_graph() -> StateGraph:
         {
             "analyst": "analyst",
             "report_generator": "report_generator",
+            "end": END,
         },
     )
 
@@ -90,7 +83,8 @@ def _get_compiled_graph():
 
 
 class FinSightAgent:
-    async def run(self, ticker: str, query: str) -> AgentResult:
+    async def run(self, ticker: str, query: str, include_report: bool = True) -> AgentResult:
+        """Run the graph. Errors are raised to the caller, never returned as an answer."""
         graph = _get_compiled_graph()
 
         initial_state: ResearchState = {
@@ -106,6 +100,7 @@ class FinSightAgent:
             "messages": [],
             "iteration_count": 0,
             "max_iterations": 3,
+            "include_report": include_report,
         }
 
         thread_id = str(uuid.uuid4())
@@ -113,39 +108,16 @@ class FinSightAgent:
 
         logger.info("Starting agent for %s: %s", ticker, query)
 
-        total_tokens = 0
         final_state: ResearchState = {}
 
-        try:
+        with get_usage_metadata_callback() as usage:
             async for event in graph.astream(initial_state, config=config):
                 for node_name, state_update in event.items():
                     logger.debug("Node %s completed", node_name)
                     if isinstance(state_update, dict):
                         final_state.update(state_update)
-        except KeyError as e:
-            tb = traceback.format_exc()
-            logger.error("KeyError in graph execution for %s: %s\n%s", ticker, e, tb)
-            msg = f"KeyError during analysis: {str(e)}\n\nTraceback:\n{tb}"
-            return AgentResult(
-                answer=msg,
-                report=_minimal_report(msg, ticker),
-                report_markdown="",
-                citations=[],
-                iterations_used=0,
-                tokens_used=0,
-            )
-        except Exception as e:
-            tb = traceback.format_exc()
-            logger.error("Graph execution failed for %s: %s\n%s", ticker, e, tb)
-            msg = f"Error during analysis: {str(e)}\n\nTraceback:\n{tb}"
-            return AgentResult(
-                answer=msg,
-                report=_minimal_report(msg, ticker),
-                report_markdown="",
-                citations=[],
-                iterations_used=0,
-                tokens_used=0,
-            )
+
+        total_tokens = sum(u.get("total_tokens", 0) for u in usage.usage_metadata.values())
 
         answer = final_state.get("validated_answer", "") or final_state.get(
             "draft_answer", ""
@@ -193,6 +165,8 @@ class FinSightAgent:
             citations=citations[:20],
             iterations_used=iterations,
             tokens_used=total_tokens,
+            retrieved_chunk_ids=[c.get("chunk_id", "") for c in final_state.get("retrieved_chunks", [])],
+            inconsistencies=final_state.get("inconsistencies", []),
         )
 
         logger.info(

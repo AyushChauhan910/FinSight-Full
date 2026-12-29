@@ -33,6 +33,60 @@ class FilingMetadata(BaseModel):
     url: str
 
 
+_BLOCK_TAGS = ["p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "table"]
+_HIDDEN_STYLE = re.compile(r"display\s*:\s*none", re.IGNORECASE)
+
+
+def _table_to_text(table) -> str:
+    """One line per table row, cells separated by " | ", so figures stay with their labels."""
+    lines = []
+    for row in table.find_all("tr"):
+        cells: list[str] = []
+        prefix = ""
+        for cell in row.find_all(["td", "th"]):
+            value = " ".join(cell.get_text().split())
+            if not value:
+                continue
+            if value in ("$", "("):  # filings put "$" in its own cell
+                prefix += value
+            elif value in ("%", ")", ")%") and cells:
+                cells[-1] += value
+            else:
+                cells.append(prefix + value)
+                prefix = ""
+        if cells:
+            lines.append(" | ".join(cells))
+    return "\n".join(lines)
+
+
+def html_to_text(raw: str) -> str:
+    try:
+        soup = BeautifulSoup(raw, "lxml")
+    except Exception:
+        soup = BeautifulSoup(raw, "html.parser")
+
+    # ix:header and display:none hold machine-readable XBRL data a reader never sees
+    for tag in soup(["script", "style", "head", "meta", "link", "ix:header"]):
+        tag.decompose()
+    for tag in soup.find_all(style=_HIDDEN_STYLE):
+        if not tag.decomposed:
+            tag.decompose()
+
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+    for tag in soup.find_all(_BLOCK_TAGS):
+        tag.insert_before("\n")
+        tag.append("\n")
+
+    # innermost tables first; blank lines around each let the splitter keep it whole
+    for table in reversed(soup.find_all("table")):
+        table.replace_with(f"\n\n{_table_to_text(table)}\n\n")
+
+    text = soup.get_text().replace("\xa0", " ")
+    text = "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 class RateLimiter:
     def __init__(self, max_per_second: int = 10):
         self._semaphore = asyncio.Semaphore(max_per_second)
@@ -163,7 +217,8 @@ class SECFetcher:
         return filings
 
     def _cache_path(self, ticker: str, accession_number: str) -> Path:
-        return DATA_DIR / ticker.upper() / f"{accession_number}.txt"
+        # "v2" so text cleaned by the older method is not reused
+        return DATA_DIR / ticker.upper() / f"{accession_number}.v2.txt"
 
     def _is_cached(self, ticker: str, accession_number: str) -> bool:
         return self._cache_path(ticker, accession_number).exists()
@@ -182,28 +237,7 @@ class SECFetcher:
         logger.info("Cached %s / %s to %s", ticker, accession_number, path)
 
     def _strip_html(self, raw: str) -> str:
-        try:
-            soup = BeautifulSoup(raw, "lxml")
-        except Exception:
-            soup = BeautifulSoup(raw, "html.parser")
-
-        for tag in soup(["script", "style", "head", "meta", "link"]):
-            tag.decompose()
-
-        text = soup.get_text(separator="\n")
-
-        lines = text.split("\n")
-        cleaned = []
-        for line in lines:
-            stripped = line.strip()
-            if stripped:
-                cleaned.append(stripped)
-
-        text = "\n".join(cleaned)
-
-        text = re.sub(r"\n{3,}", "\n\n", text)
-
-        return text.strip()
+        return html_to_text(raw)
 
     async def download_filing(self, filing: FilingMetadata) -> str:
         cached = self._read_cache(filing.ticker, filing.accession_number)

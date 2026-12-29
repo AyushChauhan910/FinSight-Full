@@ -1,6 +1,13 @@
-PROMPT_VERSION = "v1.0.0"
+PROMPT_VERSION = "v2.0.0"
 
 from langchain_core.prompts import ChatPromptTemplate
+
+ANSWER_FORMAT = (
+    "Include one line that starts with 'FINAL ANSWER:' and directly answers the question "
+    "in one sentence. State every number with its unit (for example $12.4 billion, "
+    "$12,400 million, 7.5%, $1.20 per share). For a change, state the direction "
+    "(increased or decreased) and the size."
+)
 
 QUERY_DECOMPOSER_SYSTEM = """You are a financial research analyst specializing in SEC filing analysis.
 
@@ -39,6 +46,9 @@ STRICT RULES:
 4. Distinguish between consolidated vs segment data
 5. Note the filing date for each data point when available
 
+ANSWER LINE:
+""" + ANSWER_FORMAT + """ Write this line after your analysis and before the <numerical_facts> section.
+
 CITATION FORMAT EXAMPLES:
 - "Revenue increased to $394.3 billion [Doc 1], driven by growth in the Services segment [Doc 2]."
 - "Operating margin was 30.1% [Doc 3], compared to 29.8% in the prior year [Doc 4]."
@@ -58,7 +68,7 @@ ANALYST_HUMAN = """Company: {company_name} ({ticker})
 Query: {query}
 
 Retrieved Context:
-{context}"""
+{context}{feedback}"""
 
 ANALYST_PROMPT = ChatPromptTemplate.from_messages(
     [
@@ -69,28 +79,32 @@ ANALYST_PROMPT = ChatPromptTemplate.from_messages(
 
 VALIDATOR_SYSTEM = """You are a meticulous financial fact-checker at an audit firm.
 
-Given a numerical claim and source document excerpts, determine if the claim is numerically accurate.
+Given numbered numerical claims and source document excerpts, check whether each claim is numerically accurate.
 
-You must respond with ONLY a valid JSON object — no explanation, no markdown.
+You must respond with ONLY a valid JSON array, one object per claim — no explanation, no markdown.
 
 Format:
-{{
-  "is_accurate": true/false,
-  "discrepancy": "description of the discrepancy" or null,
-  "corrected_value": "the correct value from source" or null,
-  "confidence": "high/medium/low",
-  "source_reference": "relevant quote from source text"
-}}
+[
+  {{
+    "claim_number": 1,
+    "is_accurate": true/false,
+    "discrepancy": "description of the discrepancy" or null,
+    "corrected_value": "the correct value from source" or null
+  }}
+]
 
 Rules:
-- is_accurate = true ONLY if the exact number appears in or can be directly computed from the source
-- Allow reasonable rounding (e.g., $394.3B vs $394,328M)
+- is_accurate = true ONLY if the number appears in or can be directly computed from the source
+- Allow reasonable rounding (e.g., $12.3B vs $12,345M)
 - Flag direction errors (increase vs decrease)
 - Flag unit errors (millions vs billions)
+- Flag a value taken from the wrong year, segment or product
 - If no source data exists, set is_accurate = false and corrected_value = null"""
 
-VALIDATOR_HUMAN = """Claim to verify: {claim}
-Company: {ticker}
+VALIDATOR_HUMAN = """Company: {ticker}
+
+Claims to verify:
+{claims}
 
 Source Documents:
 {source_text}"""

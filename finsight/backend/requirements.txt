@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 langchain-groq
+langchain-mistralai
 langchain-chroma
 langchain-community
 sentence-transformers

@@ -9,10 +9,10 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-1C3A5F?style=flat-square)](https://langchain-ai.github.io/langgraph/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20Store-FF6B35?style=flat-square)](https://www.trychroma.com)
-[![Groq](https://img.shields.io/badge/Groq-Llama%203.1%2070B-F55036?style=flat-square)](https://groq.com)
+[![Mistral](https://img.shields.io/badge/Mistral-Small%204-FA520F?style=flat-square)](https://mistral.ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-**A production-grade multi-agent system that autonomously researches public companies by ingesting SEC filings, embedding them into a vector store, and generating structured analyst-style reports — with zero inference cost.**
+**A production-grade multi-agent system that autonomously researches public companies by ingesting SEC filings, embedding them into a vector store, and generating structured analyst-style reports using free model tiers.**
 
 [Live Demo](https://fin-sight-full.vercel.app/) · [Backend API](https://huggingface.co/spaces/ayush0910/finsight-api) · [Report a Bug](../../issues)
 
@@ -28,9 +28,9 @@ FinSight is not a chatbot wrapper. It is an **agentic pipeline** that replicates
 2. **Chunks and embeds** them into a ChromaDB vector store using local BGE-small embeddings
 3. **Decomposes** a natural language query into targeted sub-questions
 4. **Retrieves** the most relevant chunks via vector similarity search with MMR
-5. **Drafts** an analysis with inline source citations
-6. **Validates** every numerical claim against the source documents
-7. **Retries** if inconsistencies are found (up to 3 iterations)
+5. **Drafts** an analysis with inline source citations and a one-line final answer
+6. **Checks** the numerical claims against the same documents, in one model call
+7. **Retries** if claims are rejected, passing the findings back to the analyst (up to 3 passes)
 8. **Generates** a structured analyst report: executive summary, key metrics, risk factors, YoY trends, and investment thesis
 
 The key differentiator is the **stateful agentic loop** built with LangGraph — the system decides which documents to fetch, which sections to prioritize, and validates its own outputs for numerical consistency before returning a final answer.
@@ -79,7 +79,7 @@ The key differentiator is the **stateful agentic loop** built with LangGraph —
 │  Vector Store       │   │  │  (if valid)           │ retry     │
 └─────────────────────┘   │  └─────────────────────────────┘    │
                            │           ↑                         │
-                           │     Groq Llama 3.1 70B              │
+                           │     Mistral Small 4 (or Groq)      │
                            └─────────────────────────────────────┘
 ```
 
@@ -89,7 +89,7 @@ The key differentiator is the **stateful agentic loop** built with LangGraph —
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| LLM | Groq — Llama 3.1 70B | Inference (free tier, ~14,400 req/day) |
+| LLM | Mistral Small 4 by default; Groq optional | Inference on a free plan, subject to the provider's rate limits |
 | Agent Orchestration | LangGraph + LangChain | Stateful multi-agent loop |
 | Embeddings | BGE-small-en-v1.5 (local) | Zero-cost semantic search |
 | Vector Store | ChromaDB | Persistent chunk storage and retrieval |
@@ -102,7 +102,7 @@ The key differentiator is the **stateful agentic loop** built with LangGraph —
 | Backend Deployment | Hugging Face Spaces | Free hosting |
 | Frontend Deployment | Vercel | Free hosting |
 
-**Total inference cost: $0.** The entire stack runs on free tiers.
+The stack is designed to run on free tiers. Free plans have rate limits, and Mistral may train on free-plan requests.
 
 ---
 
@@ -114,6 +114,7 @@ finsight/
 │   ├── app/
 │   │   ├── main.py                  # FastAPI app + lifespan
 │   │   ├── models.py                # Pydantic request/response models
+│   │   ├── llm.py                   # LLM provider and model settings
 │   │   ├── api/
 │   │   │   ├── research.py          # /ingest, /query, /report routes
 │   │   │   └── companies.py         # /companies routes
@@ -130,8 +131,9 @@ finsight/
 │   │       ├── prompts.py           # All PromptTemplate objects
 │   │       └── mlflow_tracker.py    # Experiment logging
 │   ├── scripts/
-│   │   ├── benchmark.py             # 50-question QA evaluation
-│   │   └── qa_dataset.json          # Ground truth QA pairs (AAPL 2023)
+│   │   ├── benchmark.py             # Old evaluation script (being replaced)
+│   │   └── qa_dataset.json          # Original QA pairs (AAPL 2023, being audited)
+│   ├── tests/                       # Offline tests (no API key needed)
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
@@ -145,8 +147,7 @@ finsight/
 │   │   │   └── ReportViewer.tsx     # 5-tab analyst report
 │   │   └── services/
 │   │       └── api.ts               # Typed API client
-│   └── Dockerfile
-└── docker-compose.yml
+│   └── package.json
 ```
 
 ---
@@ -157,13 +158,13 @@ finsight/
 
 - Python 3.11+
 - Node.js 18+
-- [Groq API key](https://console.groq.com) (free)
+- A free [Mistral API key](https://console.mistral.ai), or a [Groq API key](https://console.groq.com)
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/yourusername/finsight.git
-cd finsight
+git clone https://github.com/AyushChauhan910/FinSight-Full.git
+cd FinSight-Full/finsight
 ```
 
 ### 2. Backend setup
@@ -179,7 +180,9 @@ pip install -r requirements.txt
 Create `.env` in `/backend`:
 
 ```env
-GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxx
+LLM_PROVIDER=mistral            # or groq
+MISTRAL_API_KEY=your-key        # GROQ_API_KEY if LLM_PROVIDER=groq
+# LLM_MODEL=                    # optional, overrides the default model
 SEC_USER_AGENT=Your Name youremail@gmail.com
 CHROMA_PERSIST_DIR=./chroma_db
 MLFLOW_TRACKING_URI=./mlruns
@@ -215,20 +218,12 @@ npm start
 
 Open `http://localhost:3000`
 
-### 4. Docker (optional)
-
-```bash
-docker-compose up --build
-```
-
----
-
 ## Usage
 
 ### Ingest a company
 
 1. Enter a ticker symbol (e.g. `AAPL`) in the search panel
-2. Click **Analyze** — the system fetches the last 3 years of 10-K/10-Q filings from SEC EDGAR, chunks them, embeds them locally, and stores them in ChromaDB
+2. Click **Analyze** — the system fetches up to the 5 newest 10-K/10-Q filings from the last 3 years, chunks them, embeds them locally, and stores them in ChromaDB
 3. Wait for the ingestion progress bar to complete (~30–90 seconds depending on filing size)
 
 ### Run a query
@@ -260,28 +255,21 @@ Click any citation pill `[Doc X]` in the response to open the source chunk drawe
 
 ## Benchmarking
 
-To reproduce the evaluation metrics:
+**A new benchmark is in progress; there are no results to quote yet.** The old script
+(`scripts/benchmark.py`) scored a random 15 of the 50 questions, compared against a
+"baseline" that never called a model, and counted some wrong answers as correct. Its
+numbers should not be used.
+
+The replacement will score all 50 questions on Apple's fiscal 2023 10-K against fair
+baselines, and will publish the raw answers so the scores can be re-checked.
+
+Offline tests:
 
 ```bash
 cd backend
-
-# First ingest Apple
-python -c "
-import asyncio
-from app.ingestion.pipeline import IngestionPipeline
-asyncio.run(IngestionPipeline().ingest_company('AAPL', years=3))
-"
-
-# Run benchmark
-python scripts/benchmark.py
+pip install pytest
+python -m pytest tests
 ```
-
-This evaluates FinSight against a naive RAG baseline on 50 hand-labeled financial QA pairs from the Apple 2023 10-K, measuring:
-
-- **Answer accuracy** (exact match + fuzzy match)
-- **Numerical accuracy** (within 1% tolerance)
-- **Retrieval precision** (avg relevance score)
-- **End-to-end latency**
 
 ---
 
@@ -291,7 +279,7 @@ This evaluates FinSight against a naive RAG baseline on 50 hand-labeled financia
 
 1. Create a new Space with **Docker** SDK
 2. Push the `/backend` directory
-3. Add secrets in Space settings: `GROQ_API_KEY`, `SEC_USER_AGENT`
+3. Add secrets in Space settings: `MISTRAL_API_KEY` (or `LLM_PROVIDER=groq` and `GROQ_API_KEY`), `SEC_USER_AGENT`
 4. ChromaDB persists to Space storage
 
 ### Frontend → Vercel
@@ -337,7 +325,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-Built with LangGraph · ChromaDB · Groq · FastAPI · React
+Built with LangGraph · ChromaDB · Mistral · FastAPI · React
 
 **SEC EDGAR data is public domain. This tool is for research and educational purposes only. Not financial advice.**
 

@@ -10,6 +10,7 @@ from sse_starlette.sse import EventSourceResponse
 from app.agents.graph import FinSightAgent
 from app.agents.mlflow_tracker import MLflowTracker
 from app.ingestion.pipeline import IngestionPipeline
+from app.llm import MODEL
 from app.models import (
     AgentResultResponse,
     CitationItem,
@@ -123,7 +124,7 @@ async def research_query(request: ResearchQueryRequest):
         tracker.log_agent_run(
             ticker=ticker,
             query=request.query,
-            model="llama-3.3-70b-versatile",
+            model=MODEL,
             tokens_in=0,
             tokens_out=result.tokens_used,
             latency_ms=0,
@@ -168,7 +169,7 @@ async def generate_report(request: ResearchReportRequest):
         tracker.log_agent_run(
             ticker=ticker,
             query=DEFAULT_REPORT_QUERY,
-            model="llama-3.3-70b-versatile",
+            model=MODEL,
             tokens_in=0,
             tokens_out=result.tokens_used,
             latency_ms=0,
@@ -275,7 +276,12 @@ async def stream_research_events(ticker: str, query: str):
             except asyncio.TimeoutError:
                 pass
 
-        result = await agent_task
+        try:
+            result = await agent_task
+        except Exception as e:
+            logger.exception("Streaming failed for %s", ticker)
+            yield {"event": "stream_error", "data": json.dumps({"error": str(e)})}
+            return
 
         yield {
             "event": "result",

@@ -15,3 +15,4 @@ class ResearchState(TypedDict, total=False):
     messages: list[dict]
     iteration_count: int
     max_iterations: int
+    include_report: bool

@@ -1,12 +1,6 @@
 import json
 import logging
-import os
 import re
-import time
-
-from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.agents.prompts import (
     ANALYST_PROMPT,
@@ -16,35 +10,47 @@ from app.agents.prompts import (
 )
 from app.agents.state import ResearchState
 from app.agents.report_format import split_report_by_markdown_headers
-from app.agents.tools import (
-    calculate_yoy_change,
-    fetch_current_price,
-    retrieve_financial_data,
-    validate_number,
-)
 from app.ingestion.vector_store import VectorStoreManager, get_shared_instance
-
-load_dotenv()
+from app.llm import create_llm, message_text
 
 logger = logging.getLogger(__name__)
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+_llm = None
 
-_llm: ChatGroq | None = None
+
 def _get_vs() -> VectorStoreManager:
     return get_shared_instance()
 
 
-def _get_llm() -> ChatGroq:
+def _get_llm():
     global _llm
     if _llm is None:
-        _llm = ChatGroq(
-            model="llama-3.3-70b-versatile",
-            api_key=GROQ_API_KEY,
-            temperature=0,
-            max_tokens=4096,
-        )
+        _llm = create_llm()
     return _llm
+
+
+def _format_context(chunks: list[dict]) -> str:
+    return "\n\n".join(f"[Doc {i}]: {chunk['text']}" for i, chunk in enumerate(chunks, 1))
+
+
+def _format_feedback(state: ResearchState) -> str:
+    """On a retry, show the analyst its previous draft and what the checker rejected."""
+    inconsistencies = state.get("inconsistencies", [])
+    if not inconsistencies:
+        return ""
+    lines = []
+    for item in inconsistencies:
+        line = f"- {item['claim']}: {item['issue']}"
+        if item.get("corrected_value"):
+            line += f" (source says: {item['corrected_value']})"
+        lines.append(line)
+    return (
+        "\n\nA fact-checker rejected these claims in your previous draft. "
+        "Check each one against the context and correct your answer:\n"
+        + "\n".join(lines)
+        + "\n\nPrevious draft:\n"
+        + state.get("draft_answer", "")
+    )
 
 
 def _strip_json_fences(content: str) -> str:
@@ -76,7 +82,7 @@ def query_decomposer_node(state: ResearchState) -> ResearchState:
     )
 
     response = llm.invoke(formatted)
-    content = _strip_json_fences(response.content)
+    content = _strip_json_fences(message_text(response))
 
     try:
         sub_questions = json.loads(content)
@@ -86,7 +92,7 @@ def query_decomposer_node(state: ResearchState) -> ResearchState:
     if not isinstance(sub_questions, list):
         sub_questions = [state["query"]]
 
-    sub_questions = sub_questions[:5]
+    sub_questions = [str(q) for q in sub_questions[:5]] or [state["query"]]
 
     logger.info(
         "Decomposed query for %s into %d sub-questions",
@@ -109,32 +115,29 @@ def retriever_node(state: ResearchState) -> ResearchState:
     all_chunks: dict[str, dict] = {}
 
     for question in sub_questions:
-        try:
-            retrieved = vs.similarity_search(
-                query=question,
-                ticker=ticker,
-                k=5,
-                filter_section=None,
-                use_mmr=True,
-            )
-            logger.info(
-                "Retrieved %d chunks for question: %s",
-                len(retrieved),
-                question[:50],
-            )
-            for rc in retrieved:
-                key = (rc.chunk_id or "").strip() or f"hash_{hash(rc.text) & 0xFFFFFFFF:x}"
-                if key in all_chunks:
-                    continue
-                meta = dict(rc.metadata) if rc.metadata else {}
-                all_chunks[key] = {
-                    "chunk_id": rc.chunk_id or key,
-                    "text": rc.text,
-                    "metadata": meta,
-                    "source_question": question,
-                }
-        except Exception as e:
-            logger.error("Retrieval failed for question '%s': %s", question, e)
+        retrieved = vs.similarity_search(
+            query=question,
+            ticker=ticker,
+            k=5,
+            filter_section=None,
+            use_mmr=True,
+        )
+        logger.info(
+            "Retrieved %d chunks for question: %s",
+            len(retrieved),
+            question[:50],
+        )
+        for rc in retrieved:
+            key = (rc.chunk_id or "").strip() or f"hash_{hash(rc.text) & 0xFFFFFFFF:x}"
+            if key in all_chunks:
+                continue
+            meta = dict(rc.metadata) if rc.metadata else {}
+            all_chunks[key] = {
+                "chunk_id": rc.chunk_id or key,
+                "text": rc.text,
+                "metadata": meta,
+                "source_question": question,
+            }
 
     chunks_list = list(all_chunks.values())
     logger.info(
@@ -150,43 +153,36 @@ def analyst_node(state: ResearchState) -> ResearchState:
     llm = _get_llm()
     chunks = state.get("retrieved_chunks", [])
 
-    context_parts = []
-    for i, chunk in enumerate(chunks, 1):
-        context_parts.append(f"[Doc {i}]: {chunk['text']}")
-    context = "\n\n".join(context_parts)
-
     formatted = ANALYST_PROMPT.format_messages(
         company_name=state.get("company_name", state["ticker"]),
         ticker=state["ticker"],
         query=state["query"],
-        context=context,
+        context=_format_context(chunks),
+        feedback=_format_feedback(state),
     )
 
     response = llm.invoke(formatted)
-    content = response.content
+    content = message_text(response)
 
     numerical_facts = []
     facts_json = _extract_between_tags(content, "numerical_facts")
     if facts_json:
         try:
-            parsed = json.loads(facts_json)
+            parsed = json.loads(_strip_json_fences(facts_json))
             if isinstance(parsed, list):
                 for item in parsed:
+                    if not isinstance(item, dict):
+                        continue
                     numerical_facts.append({
                         "claim": item.get("claim", ""),
                         "doc_id": item.get("doc_id", ""),
                         "value": item.get("value"),
                         "unit": item.get("unit", ""),
-                        "verified": False,
                     })
-                content = re.sub(
-                    r"<numerical_facts>.*?</numerical_facts>",
-                    "",
-                    content,
-                    flags=re.DOTALL,
-                ).strip()
         except json.JSONDecodeError:
             logger.warning("Failed to parse numerical_facts JSON block")
+
+    content = re.sub(r"<numerical_facts>.*?</numerical_facts>", "", content, flags=re.DOTALL).strip()
 
     logger.info(
         "Analyst produced %d chars with %d numerical facts for %s",
@@ -203,62 +199,36 @@ def analyst_node(state: ResearchState) -> ResearchState:
 
 
 def validator_node(state: ResearchState) -> ResearchState:
+    """Check all numerical claims in one LLM call, against the documents the analyst saw."""
     ticker = state["ticker"]
     numerical_facts = state.get("numerical_facts", [])
+    claims = [f["claim"] for f in numerical_facts if isinstance(f, dict) and f.get("claim")]
     inconsistencies: list[dict] = []
 
-    for fact in numerical_facts:
-        if not isinstance(fact, dict):
-            continue
-        if fact.get("verified"):
-            continue
-
-        claim = fact.get("claim", "")
-        if not claim:
-            continue
+    if claims:
+        formatted = VALIDATOR_PROMPT.format_messages(
+            claims="\n".join(f"{i}. {claim}" for i, claim in enumerate(claims, 1)),
+            ticker=ticker,
+            source_text=_format_context(state.get("retrieved_chunks", [])),
+        )
+        content = _strip_json_fences(message_text(_get_llm().invoke(formatted)))
 
         try:
-            result_str = validate_number.invoke({
-                "claim": claim,
-                "ticker": ticker,
-            })
-            validation = json.loads(result_str)
+            results = json.loads(content)
+        except json.JSONDecodeError:
+            logger.warning("Validator reply was not valid JSON; claims left unchecked")
+            results = []
 
-            if validation.get("status") == "UNVERIFIABLE":
-                inconsistencies.append({
-                    "claim": claim,
-                    "issue": "Could not verify against source documents",
-                    "source_text": "",
-                })
+        for item in results if isinstance(results, list) else []:
+            if not isinstance(item, dict) or item.get("is_accurate", True):
                 continue
-
-            source_text = validation.get("source_text", "")
-
-            formatted = VALIDATOR_PROMPT.format_messages(
-                claim=claim,
-                ticker=ticker,
-                source_text=source_text,
-            )
-
-            llm = _get_llm()
-            llm_response = llm.invoke(formatted)
-            llm_result_str = _strip_json_fences(llm_response.content)
-
-            try:
-                llm_result = json.loads(llm_result_str)
-                if not llm_result.get("is_accurate", True):
-                    inconsistencies.append({
-                        "claim": claim,
-                        "issue": llm_result.get("discrepancy", "Accuracy check failed"),
-                        "corrected_value": llm_result.get("corrected_value"),
-                        "confidence": llm_result.get("confidence", "unknown"),
-                        "source_text": llm_result.get("source_reference", ""),
-                    })
-            except json.JSONDecodeError:
-                pass
-
-        except Exception as e:
-            logger.error("Validation failed for claim '%s': %s", claim, e)
+            number = item.get("claim_number")
+            if isinstance(number, int) and 1 <= number <= len(claims):
+                inconsistencies.append({
+                    "claim": claims[number - 1],
+                    "issue": item.get("discrepancy") or "Accuracy check failed",
+                    "corrected_value": item.get("corrected_value"),
+                })
 
     for fact in numerical_facts:
         if isinstance(fact, dict):
@@ -322,7 +292,7 @@ def report_generator_node(state: ResearchState) -> ResearchState:
     )
 
     response = llm.invoke(formatted)
-    report = response.content
+    report = message_text(response)
 
     report_sections = split_report_by_markdown_headers(report)
     for key in (
