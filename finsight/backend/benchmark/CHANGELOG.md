@@ -1,6 +1,6 @@
 # Changes from scripts/qa_dataset.json (kept unchanged) to qa_v2.json
 
-Awaiting approval. No model has been run on these questions.
+Approved by the repository owner before any model was run on these questions.
 
 - Every question now has a scoring rule (value and unit, direction and size, or required facts).
 - The old `answer_aliases`, `section` and `answer_type` fields are replaced by those rules.
@@ -13,8 +13,9 @@ Awaiting approval. No model has been run on these questions.
 - **Q33** (ambiguous): question: `How did Services gross margin change compared to the prior year?` -> `How did Services gross margin, in dollars, change compared to the prior year?`. Dollars rose but the margin percentage fell (71.7% to 70.8%). The question now says 'in dollars'. The size is now required, not the reason.
 - **Q34** (ambiguous): question: `How did Products gross margin change from 2022 to 2023?` -> `How did Products gross margin, in dollars, change from 2022 to 2023?`. Dollars fell but the margin percentage rose (36.3% to 36.5%). The question now says 'in dollars'. The size is now required, not the reason.
 - **Q41** (wrong): answer: `Approximately 156% (Net income of $97.0 billion divided by average equity)` -> `172% on average equity`; question: `What was Apple's return on equity (ROE) approximately?` -> `What was Apple's approximate return on average shareholders' equity in fiscal 2023?`. Old 156% divides by year-end equity while saying 'average'. The filing does not state ROE. The question now says average.
-- **Q43** (not in this filing): answer: `320193` -> `001-36743 (replacement question)`; question: `What is Apple's CIK number for SEC filings?` -> `What is Apple's SEC Commission File Number?`. The CIK appears nowhere in the filing text, only in the SEC web address. PROPOSED replacement, needs your approval.
+- **Q43** (not in this filing): answer: `320193` -> `001-36743 (replacement question)`; question: `What is Apple's CIK number for SEC filings?` -> `What is Apple's SEC Commission File Number?`. The CIK appears nowhere in the filing text, only in the SEC web address. Replaced (approved).
 - **Q47** (wrong): answer: `Apple operates as a single reportable segment, but reports product categories: iPhone, Mac, iPad, Wearables/Home/Accessories, and Services` -> `Americas, Europe, Greater China, Japan, Rest of Asia Pacific`. Old answer said one segment. The filing names five geographic segments.
 - **Q48** (wrong): answer: `Increased from $29.3 billion to $28.3 billion, essentially flat with slight decrease` -> `Decreased $992 million (3.4%), from $29,292 to $28,300 million`. Old answer said 'increased'. The filing's rounded '$1.0 billion' is also accepted.
 - **Q49** (wrong): answer: `$0.96 per share annually ($0.24 quarterly)` -> `$0.94`. Old $0.96 is four quarters at $0.24, but the rate was $0.23 for the first two.
 - **Q50** (wrong): answer: `Approximately 58% (international revenue of $220.7 billion out of $383.3 billion total)` -> `63.8%`; question: `What percentage of revenue came from international sales?` -> `What percentage of Apple's fiscal 2023 net sales came from outside the U.S.?`. Old 58% is sales outside the Americas, not outside the U.S. The question now says outside the U.S.
+- **Q46** (duplicate of Q8, replaced): question: `What was the change in Apple's total net sales percentage from 2022 to 2023?` -> `How did Apple's net income change from fiscal 2022 to 2023?`; answer: `Decreased 2.8% from $394.3 billion to $383.3 billion` -> `Decreased $2,808 million (2.8%), from $99,803 to $96,995 million`.

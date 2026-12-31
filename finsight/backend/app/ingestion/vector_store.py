@@ -39,14 +39,14 @@ class RetrievedChunk(BaseModel):
 
 
 class VectorStoreManager:
-    def __init__(self, persist_dir: Path = CHROMA_PERSIST_DIR):
+    def __init__(self):
         self._embeddings = HuggingFaceEmbeddings(
             model_name="BAAI/bge-small-en-v1.5",
             model_kwargs={"device": "cpu"},
             encode_kwargs={"normalize_embeddings": True}
         )
-        persist_dir.mkdir(parents=True, exist_ok=True)
-        self._persist_dir = str(persist_dir)
+        CHROMA_PERSIST_DIR.mkdir(parents=True, exist_ok=True)
+        self._persist_dir = str(CHROMA_PERSIST_DIR)
 
     def _collection_name(self, ticker: str) -> str:
         return f"finsight_{ticker.lower()}"

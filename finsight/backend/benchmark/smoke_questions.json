@@ -1,0 +1,14 @@
+[
+ {"id": 901, "question": "What was Apple's basic earnings per share in fiscal 2023?", "type": "numerical",
+  "value": {"kind": "per_share", "value": 6.16}, "reference_answer": "$6.16",
+  "evidence": ["Basic | $6.16 | $6.15 | $5.67"]},
+ {"id": 902, "question": "How much commercial paper did Apple have outstanding as of September 30, 2023?", "type": "numerical",
+  "value": {"kind": "money", "value": 5985000000}, "reference_answer": "$5,985 million",
+  "evidence": ["Commercial paper | 5,985 | 9,982"]},
+ {"id": 903, "question": "How did Apple's total deferred revenue change from the end of fiscal 2022 to the end of fiscal 2023?", "type": "comparative",
+  "direction": "decrease",
+  "values": [[{"kind": "money", "value": 300000000, "is_change": true}],
+             [{"kind": "money", "value": 12100000000}, {"kind": "money", "value": 12400000000}]],
+  "reference_answer": "Decreased $300 million, from $12.4 billion to $12.1 billion",
+  "evidence": ["total deferred revenue of $12.1 billion and $12.4 billion"]}
+]

@@ -13,5 +13,19 @@
   "chunk_size": 1000,
   "chunk_overlap": 200,
   "index_dir": "chroma_benchmark",
-  "collection": "benchmark_aapl_fy2023"
+  "collection": "benchmark_aapl_fy2023",
+  "llm": {
+    "provider": "mistral",
+    "model": "mistral-small-2603",
+    "temperature": 0,
+    "max_tokens": 4096,
+    "timeout_seconds": 120,
+    "min_seconds_between_calls": 1.2,
+    "list_price_usd_per_million": {
+      "input": 0.15,
+      "output": 0.6
+    }
+  },
+  "runs_per_system": 3,
+  "original_commit": "3fc69aa"
 }

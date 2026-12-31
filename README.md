@@ -273,11 +273,24 @@ Built so far, in `backend/benchmark/`:
   `manifest.json` records the hashes and chunk count.
 - `audit.md` checks all 50 original answers against the filing (37 correct, 8 wrong,
   4 ambiguous, 1 not in the filing). `qa_v2.json` holds the corrected questions and
-  `CHANGELOG.md` every change. The corrections are awaiting review.
+  `CHANGELOG.md` every change. The corrections were approved before any model run.
+- `run.py` runs the systems (FinSight, closed book, naive RAG, larger-context RAG and the
+  original FinSight) and saves every answer. `summarize.py` rebuilds all tables from those
+  files without calling a model.
 - `score.py` marks an answer correct, wrong or "needs review" by fixed rules, with no
   model judging. It reads only the `FINAL ANSWER:` line and checks value and unit.
 
-Offline tests:
+To run it (Python 3.12, free Mistral key):
+
+```bash
+cd backend
+pip install -r benchmark/requirements-lock.txt
+export MISTRAL_API_KEY=your-key
+python -m benchmark.ingest
+python -m benchmark.run --smoke
+```
+
+Offline tests (no key needed):
 
 ```bash
 cd backend

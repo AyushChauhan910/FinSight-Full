@@ -821,37 +821,39 @@
  },
  {
   "id": 46,
-  "question": "What was the change in Apple's total net sales percentage from 2022 to 2023?",
-  "reference_answer": "Decreased 2.8%",
+  "question": "How did Apple's net income change from fiscal 2022 to 2023?",
+  "reference_answer": "Decreased $2,808 million (2.8%), from $99,803 to $96,995 million",
   "evidence": [
-   "Total net sales | $383,285 | (3)% | $394,328 | 8% | $365,817"
+   "Net income | $96,995 | $99,803 | $94,680"
   ],
-  "location": "MD&A, net sales by category (derived), p. 21",
+  "location": "Statements of Operations, p. 28",
   "type": "comparative",
   "direction": "decrease",
   "values": [
    [
     {
-     "kind": "percent",
-     "value": 2.8,
+     "kind": "money",
+     "value": 2808000000.0,
      "is_change": true
     }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 2.81,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 96995000000.0
+    },
+    {
+     "kind": "money",
+     "value": 99803000000.0
+    }
    ]
-  ],
-  "also_ok": [
-   {
-    "kind": "money",
-    "value": 11043000000.0,
-    "is_change": true
-   },
-   {
-    "kind": "money",
-    "value": 383285000000.0
-   },
-   {
-    "kind": "money",
-    "value": 394328000000.0
-   }
   ]
  },
  {
