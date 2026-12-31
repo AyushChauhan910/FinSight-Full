@@ -9,10 +9,10 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-1C3A5F?style=flat-square)](https://langchain-ai.github.io/langgraph/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20Store-FF6B35?style=flat-square)](https://www.trychroma.com)
-[![Groq](https://img.shields.io/badge/Groq-Llama%203.1%2070B-F55036?style=flat-square)](https://groq.com)
+[![Groq](https://img.shields.io/badge/Groq-Llama%203.3%2070B-F55036?style=flat-square)](https://groq.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-**A production-grade multi-agent system that autonomously researches public companies by ingesting SEC filings, embedding them into a vector store, and generating structured analyst-style reports — with zero inference cost.**
+**A multi-agent system that autonomously researches public companies by ingesting SEC filings, embedding them into a vector store, and generating structured analyst-style reports — with zero inference cost.**
 
 [Live Demo](https://fin-sight-full.vercel.app/) · [Backend API](https://huggingface.co/spaces/ayush0910/finsight-api) · [Report a Bug](../../issues)
 
@@ -79,7 +79,7 @@ The key differentiator is the **stateful agentic loop** built with LangGraph —
 │  Vector Store       │   │  │  (if valid)           │ retry     │
 └─────────────────────┘   │  └─────────────────────────────┘    │
                            │           ↑                         │
-                           │     Groq Llama 3.1 70B              │
+                           │     Groq Llama 3.3 70B              │
                            └─────────────────────────────────────┘
 ```
 
@@ -89,7 +89,7 @@ The key differentiator is the **stateful agentic loop** built with LangGraph —
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| LLM | Groq — Llama 3.1 70B | Inference (free tier, ~14,400 req/day) |
+| LLM | Groq — Llama 3.3 70B | Inference (free tier, ~14,400 req/day) |
 | Agent Orchestration | LangGraph + LangChain | Stateful multi-agent loop |
 | Embeddings | BGE-small-en-v1.5 (local) | Zero-cost semantic search |
 | Vector Store | ChromaDB | Persistent chunk storage and retrieval |
@@ -134,19 +134,17 @@ finsight/
 │   │   └── qa_dataset.json          # Ground truth QA pairs (AAPL 2023)
 │   ├── Dockerfile
 │   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── App.tsx                  # Root layout + state
-│   │   ├── index.css                # Global styles + animations
-│   │   ├── components/
-│   │   │   ├── CompanySearch.tsx    # Ticker input + ingestion progress
-│   │   │   ├── AgentTrace.tsx       # Live pipeline visualization
-│   │   │   ├── QueryPanel.tsx       # Query input + SSE streaming
-│   │   │   └── ReportViewer.tsx     # 5-tab analyst report
-│   │   └── services/
-│   │       └── api.ts               # Typed API client
-│   └── Dockerfile
-└── docker-compose.yml
+└── frontend/
+    └── src/
+        ├── App.tsx                  # Root layout + state
+        ├── index.css                # Global styles + animations
+        ├── components/
+        │   ├── CompanySearch.tsx    # Ticker input + ingestion progress
+        │   ├── AgentTrace.tsx       # Live pipeline visualization
+        │   ├── QueryPanel.tsx       # Query input + SSE streaming
+        │   └── ReportViewer.tsx     # 5-tab analyst report
+        └── services/
+            └── api.ts               # Typed API client
 ```
 
 ---
@@ -162,8 +160,8 @@ finsight/
 ### 1. Clone
 
 ```bash
-git clone https://github.com/yourusername/finsight.git
-cd finsight
+git clone https://github.com/AyushChauhan910/FinSight-Full.git
+cd FinSight-Full/finsight
 ```
 
 ### 2. Backend setup
@@ -214,12 +212,6 @@ npm start
 ```
 
 Open `http://localhost:3000`
-
-### 4. Docker (optional)
-
-```bash
-docker-compose up --build
-```
 
 ---
 
@@ -276,11 +268,10 @@ asyncio.run(IngestionPipeline().ingest_company('AAPL', years=3))
 python scripts/benchmark.py
 ```
 
-This evaluates FinSight against a naive RAG baseline on 50 hand-labeled financial QA pairs from the Apple 2023 10-K, measuring:
+The dataset has 50 hand-written financial QA pairs from the Apple 2023 10-K. The script samples 15 of them (fixed seed) and compares FinSight with a retrieval-only baseline (the top retrieved chunk, no LLM), measuring:
 
 - **Answer accuracy** (exact match + fuzzy match)
-- **Numerical accuracy** (within 1% tolerance)
-- **Retrieval precision** (avg relevance score)
+- **Numerical accuracy** (within 2% tolerance)
 - **End-to-end latency**
 
 ---
