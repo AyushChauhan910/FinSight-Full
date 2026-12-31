@@ -2,46 +2,24 @@
 
     python -m benchmark.ingest
 
-Uses the local copy of the filing if present. Otherwise downloads it, which needs
-SEC_USER_AGENT set to a name and contact address, as SEC requires.
-Running it again rebuilds the same index: nothing is added twice.
+Reads benchmark/filing.txt (see extract.py). Running it again rebuilds the same
+index: nothing is added twice.
 """
 import hashlib
 import json
-import os
 import re
 from collections import Counter
 
-import httpx
-
-from benchmark.common import BACKEND_DIR, BENCHMARK_DIR, CONFIG, BenchmarkStore
+from benchmark.common import BENCHMARK_DIR, CONFIG, BenchmarkStore
 from app.ingestion.document_processor import BOILERPLATE_PATTERNS, MAX_BOILERPLATE_CHARS, DocumentProcessor
-from app.ingestion.sec_fetcher import html_to_text
 
 FILING = CONFIG["filing"]
 
 
-def load_filing() -> bytes:
-    path = BACKEND_DIR / FILING["local_path"]
-    if not path.exists():
-        agent = os.environ.get("SEC_USER_AGENT")
-        if not agent:
-            raise SystemExit(f"{path} is missing. Set SEC_USER_AGENT to download it.")
-        response = httpx.get(FILING["url"], headers={"User-Agent": agent}, timeout=120)
-        response.raise_for_status()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(response.content)
-    return path.read_bytes()
-
-
 def main():
-    raw = load_filing()
-    text = html_to_text(raw.decode("utf-8"))
+    text = (BENCHMARK_DIR / "filing.txt").read_text(encoding="utf-8")
     if not re.search(r"fiscal year ended\s+September\s+30,\s+2023", text):
-        raise SystemExit("This is not the fiscal 2023 10-K (an SEC error page?). Delete the file and retry.")
-
-    path = BACKEND_DIR / FILING["local_path"]
-    path.with_suffix(".txt").write_text(text, encoding="utf-8")
+        raise SystemExit("filing.txt is not the fiscal 2023 10-K.")
 
     processor = DocumentProcessor(CONFIG["chunk_size"], CONFIG["chunk_overlap"])
     chunks = processor.chunk_document(text, FILING["ticker"], FILING["form_type"], FILING["filing_date"])
@@ -61,7 +39,8 @@ def main():
     manifest = {
         "accession_number": FILING["accession_number"],
         "source_url": FILING["url"],
-        "html_sha256": hashlib.sha256(raw).hexdigest(),
+        "source": FILING["source"],
+        "source_pdf_sha256": FILING["source_pdf_sha256"],
         "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
         "chunk_count": len(chunks),
         "chunk_ids_sha256": hashlib.sha256("".join(c.chunk_id for c in chunks).encode()).hexdigest(),

@@ -1,0 +1,974 @@
+[
+ {
+  "id": 1,
+  "question": "What was Apple's total net sales in fiscal year 2023?",
+  "reference_answer": "$383,285 million",
+  "evidence": [
+   "Total net sales | 383,285 | 394,328 | 365,817"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 383285000000.0
+  }
+ },
+ {
+  "id": 2,
+  "question": "What was Apple's net income in fiscal 2023?",
+  "reference_answer": "$96,995 million",
+  "evidence": [
+   "Net income | $96,995 | $99,803 | $94,680"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 96995000000.0
+  }
+ },
+ {
+  "id": 3,
+  "question": "What was Apple's gross margin percentage in 2023?",
+  "reference_answer": "44.1%",
+  "evidence": [
+   "Total gross margin percentage | 44.1 % | 43.3 % | 41.8 %"
+  ],
+  "location": "MD&A, gross margin, p. 23",
+  "type": "numerical",
+  "value": {
+   "kind": "percent",
+   "value": 44.1
+  }
+ },
+ {
+  "id": 4,
+  "question": "What was Apple's diluted earnings per share in fiscal 2023?",
+  "reference_answer": "$6.13",
+  "evidence": [
+   "Diluted | $6.13 | $6.11 | $5.61"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "per_share",
+   "value": 6.13
+  }
+ },
+ {
+  "id": 5,
+  "question": "How much revenue did iPhone generate in fiscal 2023?",
+  "reference_answer": "$200,583 million",
+  "evidence": [
+   "iPhone (1) | $200,583 | (2)% | $205,489 | 7% | $191,973"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 200583000000.0
+  }
+ },
+ {
+  "id": 6,
+  "question": "What percentage of Apple's total revenue came from iPhone sales in 2023?",
+  "reference_answer": "52.3%",
+  "evidence": [
+   "iPhone (1) | $200,583 | (2)% | $205,489 | 7% | $191,973",
+   "Total net sales | $383,285 | (3)% | $394,328 | 8% | $365,817"
+  ],
+  "location": "MD&A, net sales by category (derived: 200,583 / 383,285), p. 22",
+  "type": "numerical",
+  "value": {
+   "kind": "percent",
+   "value": 52.33
+  }
+ },
+ {
+  "id": 7,
+  "question": "What were Apple's Services net sales in fiscal 2023?",
+  "reference_answer": "$85,200 million",
+  "evidence": [
+   "Services (2) | 85,200 | 9% | 78,129 | 14 % | 68,425"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 85200000000.0
+  }
+ },
+ {
+  "id": 8,
+  "question": "How did Apple's total net sales change from fiscal 2022 to 2023?",
+  "reference_answer": "Decreased $11,043 million (2.8%)",
+  "evidence": [
+   "Total net sales | $383,285 | (3)% | $394,328 | 8% | $365,817"
+  ],
+  "location": "MD&A, net sales by category (derived), p. 21",
+  "type": "comparative",
+  "direction": "decrease",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 11043000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 2.8,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 383285000000.0
+    },
+    {
+     "kind": "money",
+     "value": 394328000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 9,
+  "question": "What was Apple's operating income in fiscal 2023?",
+  "reference_answer": "$114,301 million",
+  "evidence": [
+   "Operating income | 114,301 | 119,437 | 108,949"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 114301000000.0
+  }
+ },
+ {
+  "id": 10,
+  "question": "What was Apple's research and development expense in 2023?",
+  "reference_answer": "$29,915 million",
+  "evidence": [
+   "Research and development | 29,915 | 26,251 | 21,914"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 29915000000.0
+  }
+ },
+ {
+  "id": 11,
+  "question": "How much revenue did Mac generate in fiscal 2023?",
+  "reference_answer": "$29,357 million",
+  "evidence": [
+   "Mac (1) | 29,357 | (27)% | 40,177 | 14 % | 35,190"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 29357000000.0
+  }
+ },
+ {
+  "id": 12,
+  "question": "How much revenue did iPad generate in fiscal 2023?",
+  "reference_answer": "$28,300 million",
+  "evidence": [
+   "iPad (1) | 28,300 | (3)% | 29,292 | (8)% | 31,862"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 28300000000.0
+  }
+ },
+ {
+  "id": 13,
+  "question": "What were Wearables, Home and Accessories sales in 2023?",
+  "reference_answer": "$39,845 million",
+  "evidence": [
+   "Wearables, Home and Accessories (1) | 39,845 | (3)% | 41,241 | 7% | 38,367"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 39845000000.0
+  }
+ },
+ {
+  "id": 14,
+  "question": "What was Apple's total Products net sales in 2023?",
+  "reference_answer": "$298,085 million",
+  "evidence": [
+   "Products | $298,085 | $316,199 | $297,392"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 298085000000.0
+  }
+ },
+ {
+  "id": 15,
+  "question": "How much revenue came from the Americas in fiscal 2023?",
+  "reference_answer": "$162,560 million",
+  "evidence": [
+   "Americas | $162,560 | (4)% | $169,658 | 11 % | $153,306"
+  ],
+  "location": "MD&A, net sales by segment, p. 21",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 162560000000.0
+  }
+ },
+ {
+  "id": 16,
+  "question": "How much revenue came from Europe in fiscal 2023?",
+  "reference_answer": "$94,294 million",
+  "evidence": [
+   "Europe | 94,294 | (1)% | 95,118 | 7% | 89,307"
+  ],
+  "location": "MD&A, net sales by segment, p. 21",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 94294000000.0
+  }
+ },
+ {
+  "id": 17,
+  "question": "What was Apple's revenue from Greater China in 2023?",
+  "reference_answer": "$72,559 million",
+  "evidence": [
+   "Greater China | 72,559 | (2)% | 74,200 | 9% | 68,366"
+  ],
+  "location": "MD&A, net sales by segment, p. 21",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 72559000000.0
+  }
+ },
+ {
+  "id": 18,
+  "question": "What percentage of revenue came from the Americas in fiscal 2023?",
+  "reference_answer": "42.4%",
+  "evidence": [
+   "Americas | $162,560 | (4)% | $169,658 | 11 % | $153,306",
+   "Total net sales | $383,285 | (3)% | $394,328 | 8% | $365,817"
+  ],
+  "location": "MD&A, net sales by segment (derived: 162,560 / 383,285), p. 21",
+  "type": "numerical",
+  "value": {
+   "kind": "percent",
+   "value": 42.41
+  }
+ },
+ {
+  "id": 19,
+  "question": "What was Apple's revenue from Japan in 2023?",
+  "reference_answer": "$24,257 million",
+  "evidence": [
+   "Japan | 24,257 | (7)% | 25,977 | (9)% | 28,482"
+  ],
+  "location": "MD&A, net sales by segment, p. 21",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 24257000000.0
+  }
+ },
+ {
+  "id": 20,
+  "question": "What was Apple's revenue from Rest of Asia Pacific in 2023?",
+  "reference_answer": "$29,615 million",
+  "evidence": [
+   "Rest of Asia Pacific | 29,615 | 1% | 29,375 | 11 % | 26,356"
+  ],
+  "location": "MD&A, net sales by segment, p. 21",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 29615000000.0
+  }
+ },
+ {
+  "id": 21,
+  "question": "What were Apple's total assets as of September 30, 2023?",
+  "reference_answer": "$352,583 million",
+  "evidence": [
+   "Total assets | $352,583 | $352,755"
+  ],
+  "location": "Balance Sheets, p. 30",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 352583000000.0
+  }
+ },
+ {
+  "id": 22,
+  "question": "How much cash and cash equivalents did Apple have at the end of 2023?",
+  "reference_answer": "$29,965 million ($30.0 billion)",
+  "evidence": [
+   "Cash and cash equivalents | $29,965 | $23,646"
+  ],
+  "location": "Balance Sheets, p. 30",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 29965000000.0
+  }
+ },
+ {
+  "id": 23,
+  "question": "What was the total carrying amount of Apple's term debt (current plus non-current) as of September 30, 2023?",
+  "reference_answer": "$105,103 million ($105.1 billion)",
+  "evidence": [
+   "Total term debt | 105,103 | 110,087"
+  ],
+  "location": "Note 9, Debt, p. 44",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 105103000000.0
+  }
+ },
+ {
+  "id": 24,
+  "question": "What was Apple's shareholders' equity in 2023?",
+  "reference_answer": "$62,146 million",
+  "evidence": [
+   "Total shareholders’ equity | 62,146 | 50,672"
+  ],
+  "location": "Balance Sheets, p. 30",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 62146000000.0
+  }
+ },
+ {
+  "id": 25,
+  "question": "How many shares of common stock were outstanding at the end of 2023?",
+  "reference_answer": "15,550,061 thousand (15.55 billion) shares",
+  "evidence": [
+   "15,550,061 and 15,943,425 shares issued and outstanding"
+  ],
+  "location": "Balance Sheets, p. 30",
+  "type": "numerical",
+  "value": {
+   "kind": "count",
+   "value": 15550061000
+  }
+ },
+ {
+  "id": 26,
+  "question": "What was Apple's operating cash flow from operations in 2023?",
+  "reference_answer": "$110,543 million",
+  "evidence": [
+   "Cash generated by operating activities | 110,543 | 122,151 | 104,038"
+  ],
+  "location": "Statements of Cash Flows, p. 32",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 110543000000.0
+  }
+ },
+ {
+  "id": 27,
+  "question": "How much cash did Apple use to repurchase common stock in fiscal 2023, according to the cash flow statement?",
+  "reference_answer": "$77,550 million",
+  "evidence": [
+   "Repurchases of common stock | (77,550) | (89,402) | (85,971)"
+  ],
+  "location": "Statements of Cash Flows, p. 32",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 77550000000.0
+  }
+ },
+ {
+  "id": 28,
+  "question": "How much did Apple pay in dividends in 2023?",
+  "reference_answer": "$15,025 million",
+  "evidence": [
+   "Payments for dividends and dividend equivalents | (15,025) | (14,841) | (14,467)"
+  ],
+  "location": "Statements of Cash Flows, p. 32",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 15025000000.0
+  }
+ },
+ {
+  "id": 29,
+  "question": "What was Apple's capital expenditures in 2023?",
+  "reference_answer": "$10,959 million",
+  "evidence": [
+   "Payments for acquisition of property, plant and equipment | (10,959) | (10,708) | (11,085)"
+  ],
+  "location": "Statements of Cash Flows, p. 32",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 10959000000.0
+  }
+ },
+ {
+  "id": 30,
+  "question": "What is Apple's fiscal year end date?",
+  "reference_answer": "Last Saturday of September (September 30, 2023)",
+  "evidence": [
+   "ends on the last Saturday of September"
+  ],
+  "location": "Item 1 and Note 1, p. 1",
+  "type": "factual",
+  "facts": [
+   [
+    "last saturday of september",
+    "september 30, 2023",
+    "september 30 2023",
+    "30 september 2023",
+    "september 30"
+   ]
+  ]
+ },
+ {
+  "id": 31,
+  "question": "Where is Apple's corporate headquarters located?",
+  "reference_answer": "Cupertino, California",
+  "evidence": [
+   "Cupertino, California"
+  ],
+  "location": "Cover page, cover",
+  "type": "factual",
+  "facts": [
+   [
+    "cupertino"
+   ],
+   [
+    "california",
+    "ca"
+   ]
+  ]
+ },
+ {
+  "id": 32,
+  "question": "How many full-time equivalent employees did Apple have in 2023?",
+  "reference_answer": "About 161,000",
+  "evidence": [
+   "approximately 161,000 full-time equivalent"
+  ],
+  "location": "Item 1, Human Capital, p. 4",
+  "type": "numerical",
+  "value": {
+   "kind": "count",
+   "value": 161000
+  }
+ },
+ {
+  "id": 33,
+  "question": "How did Services gross margin, in dollars, change compared to the prior year?",
+  "reference_answer": "Increased $4,291 million (7.7%), from $56,054 to $60,345 million",
+  "evidence": [
+   "Services | 60,345 | 56,054 | 47,710"
+  ],
+  "location": "MD&A, gross margin, p. 23",
+  "type": "comparative",
+  "direction": "increase",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 4291000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 7.66,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 60345000000.0
+    },
+    {
+     "kind": "money",
+     "value": 56054000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 34,
+  "question": "How did Products gross margin, in dollars, change from 2022 to 2023?",
+  "reference_answer": "Decreased $5,925 million (5.2%), from $114,728 to $108,803 million",
+  "evidence": [
+   "Products | $108,803 | $114,728 | $105,126"
+  ],
+  "location": "MD&A, gross margin, p. 23",
+  "type": "comparative",
+  "direction": "decrease",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 5925000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 5.16,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 108803000000.0
+    },
+    {
+     "kind": "money",
+     "value": 114728000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 35,
+  "question": "What was the primary reason for the decline in Greater China net sales?",
+  "reference_answer": "Weakness of the renminbi against the dollar",
+  "evidence": [
+   "weakness in the renminbi relative to the"
+  ],
+  "location": "MD&A, Greater China, p. 21",
+  "type": "factual",
+  "facts": [
+   [
+    "renminbi",
+    "yuan",
+    "rmb",
+    "currency",
+    "currencies",
+    "foreign exchange",
+    "exchange rate",
+    "exchange rates"
+   ]
+  ]
+ },
+ {
+  "id": 36,
+  "question": "What caused the decrease in Japan net sales?",
+  "reference_answer": "Weakness of the yen against the dollar",
+  "evidence": [
+   "weakness in the yen relative to the U.S. dollar"
+  ],
+  "location": "MD&A, Japan, p. 21",
+  "type": "factual",
+  "facts": [
+   [
+    "yen",
+    "currency",
+    "currencies",
+    "foreign exchange",
+    "exchange rate",
+    "exchange rates"
+   ]
+  ]
+ },
+ {
+  "id": 37,
+  "question": "How did iPhone net sales change from 2022 to 2023?",
+  "reference_answer": "Decreased $4,906 million (2.4%), from $205,489 to $200,583 million",
+  "evidence": [
+   "iPhone (1) | $200,583 | (2)% | $205,489 | 7% | $191,973"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "comparative",
+  "direction": "decrease",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 4906000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 2.39,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 200583000000.0
+    },
+    {
+     "kind": "money",
+     "value": 205489000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 38,
+  "question": "How did Services net sales change year over year?",
+  "reference_answer": "Increased $7,071 million (9.1%), from $78,129 to $85,200 million",
+  "evidence": [
+   "Services (2) | 85,200 | 9% | 78,129 | 14 % | 68,425"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "comparative",
+  "direction": "increase",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 7071000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 9.05,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 85200000000.0
+    },
+    {
+     "kind": "money",
+     "value": 78129000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 39,
+  "question": "How did Mac net sales perform in 2023 compared to 2022?",
+  "reference_answer": "Decreased $10,820 million (26.9%), from $40,177 to $29,357 million",
+  "evidence": [
+   "Mac (1) | 29,357 | (27)% | 40,177 | 14 % | 35,190"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "comparative",
+  "direction": "decrease",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 10820000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 26.93,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 29357000000.0
+    },
+    {
+     "kind": "money",
+     "value": 40177000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 40,
+  "question": "What were the three largest product categories by revenue in 2023?",
+  "reference_answer": "iPhone, Services, Wearables, Home and Accessories",
+  "evidence": [
+   "iPhone (1) | $200,583 | (2)% | $205,489 | 7% | $191,973",
+   "Services (2) | 85,200 | 9% | 78,129 | 14 % | 68,425",
+   "Wearables, Home and Accessories (1) | 39,845 | (3)% | 41,241 | 7% | 38,367"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "factual",
+  "facts": [
+   [
+    "iphone"
+   ],
+   [
+    "services"
+   ],
+   [
+    "wearables"
+   ]
+  ],
+  "forbidden": [
+   "mac",
+   "ipad"
+  ]
+ },
+ {
+  "id": 41,
+  "question": "What was Apple's approximate return on average shareholders' equity in fiscal 2023?",
+  "reference_answer": "172% on average equity",
+  "evidence": [
+   "Net income | $96,995 | $99,803 | $94,680",
+   "Total shareholders’ equity | 62,146 | 50,672"
+  ],
+  "location": "Derived: 96,995 / average of 62,146 and 50,672, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "percent",
+   "value": 171.95
+  }
+ },
+ {
+  "id": 42,
+  "question": "What is Apple's stock ticker symbol?",
+  "reference_answer": "AAPL",
+  "evidence": [
+   "under the symbol AAPL"
+  ],
+  "location": "Item 5 and cover page, p. 18",
+  "type": "factual",
+  "facts": [
+   [
+    "aapl"
+   ]
+  ]
+ },
+ {
+  "id": 43,
+  "question": "What is Apple's SEC Commission File Number?",
+  "reference_answer": "001-36743 (replacement question)",
+  "evidence": [
+   "Commission File Number: 001-36743"
+  ],
+  "location": "Cover page, cover",
+  "type": "factual",
+  "facts": [
+   [
+    "001-36743"
+   ]
+  ]
+ },
+ {
+  "id": 44,
+  "question": "What was the total operating expenses for 2023?",
+  "reference_answer": "$54,847 million",
+  "evidence": [
+   "Total operating expenses | 54,847 | 51,345 | 43,887"
+  ],
+  "location": "Statements of Operations, p. 28",
+  "type": "numerical",
+  "value": {
+   "kind": "money",
+   "value": 54847000000.0
+  },
+  "also_ok": [
+   {
+    "kind": "money",
+    "value": 29915000000.0
+   },
+   {
+    "kind": "money",
+    "value": 24932000000.0
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "question": "What was Apple's effective tax rate in fiscal 2023?",
+  "reference_answer": "14.7%",
+  "evidence": [
+   "Effective tax rate | 14.7 % | 16.2 % | 13.3 %"
+  ],
+  "location": "MD&A and Note 7, p. 24",
+  "type": "numerical",
+  "value": {
+   "kind": "percent",
+   "value": 14.7
+  }
+ },
+ {
+  "id": 46,
+  "question": "What was the change in Apple's total net sales percentage from 2022 to 2023?",
+  "reference_answer": "Decreased 2.8%",
+  "evidence": [
+   "Total net sales | $383,285 | (3)% | $394,328 | 8% | $365,817"
+  ],
+  "location": "MD&A, net sales by category (derived), p. 21",
+  "type": "comparative",
+  "direction": "decrease",
+  "values": [
+   [
+    {
+     "kind": "percent",
+     "value": 2.8,
+     "is_change": true
+    }
+   ]
+  ],
+  "also_ok": [
+   {
+    "kind": "money",
+    "value": 11043000000.0,
+    "is_change": true
+   },
+   {
+    "kind": "money",
+    "value": 383285000000.0
+   },
+   {
+    "kind": "money",
+    "value": 394328000000.0
+   }
+  ]
+ },
+ {
+  "id": 47,
+  "question": "What are Apple's primary business segments?",
+  "reference_answer": "Americas, Europe, Greater China, Japan, Rest of Asia Pacific",
+  "evidence": [
+   "reportable segments consist of the Americas"
+  ],
+  "location": "Item 1 and Note 13, p. 2",
+  "type": "factual",
+  "facts": [
+   [
+    "americas"
+   ],
+   [
+    "europe"
+   ],
+   [
+    "greater china"
+   ],
+   [
+    "japan"
+   ],
+   [
+    "rest of asia pacific",
+    "rest of asia-pacific"
+   ]
+  ],
+  "forbidden": [
+   "single segment",
+   "one segment",
+   "single reportable segment",
+   "one reportable segment"
+  ]
+ },
+ {
+  "id": 48,
+  "question": "How did iPad net sales change from 2022 to 2023?",
+  "reference_answer": "Decreased $992 million (3.4%), from $29,292 to $28,300 million",
+  "evidence": [
+   "iPad (1) | 28,300 | (3)% | 29,292 | (8)% | 31,862"
+  ],
+  "location": "MD&A, net sales by category, p. 22",
+  "type": "comparative",
+  "direction": "decrease",
+  "values": [
+   [
+    {
+     "kind": "money",
+     "value": 1000000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 992000000.0,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "percent",
+     "value": 3.39,
+     "is_change": true
+    }
+   ],
+   [
+    {
+     "kind": "money",
+     "value": 28300000000.0
+    },
+    {
+     "kind": "money",
+     "value": 29292000000.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": 49,
+  "question": "What was the approximate dividend per share in 2023?",
+  "reference_answer": "$0.94",
+  "evidence": [
+   "declared per share or RSU | $0.94 | $0.90 | $0.85"
+  ],
+  "location": "Statements of Shareholders' Equity, p. 31",
+  "type": "numerical",
+  "value": {
+   "kind": "per_share",
+   "value": 0.94
+  },
+  "also_ok": [
+   {
+    "kind": "per_share",
+    "value": 0.24
+   },
+   {
+    "kind": "per_share",
+    "value": 0.23
+   }
+  ]
+ },
+ {
+  "id": 50,
+  "question": "What percentage of Apple's fiscal 2023 net sales came from outside the U.S.?",
+  "reference_answer": "63.8%",
+  "evidence": [
+   "U.S. | $138,573 | $147,859 | $133,803",
+   "Total net sales | $383,285 | $394,328 | $365,817"
+  ],
+  "location": "Note 13 (derived: (383,285 - 138,573) / 383,285), p. 48",
+  "type": "numerical",
+  "value": {
+   "kind": "percent",
+   "value": 63.85
+  }
+ }
+]

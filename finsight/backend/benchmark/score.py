@@ -34,10 +34,15 @@ NOT_QUANTITIES = [
 ]
 NUMBER = re.compile(
     r"(?<![\w.,])(?P<minus>[-\u2212])?(?P<paren>\()?(?P<cur>\$)?\s?(?P<minus2>[-\u2212])?"
-    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\)?"
+    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?P<close>\))?"
     r"(?:\s?(?P<scale>trillion|billion|million|thousand|bn|[BMK])(?![A-Za-z]))?"
     r"(?:\s?(?P<pct>%|percent(?:age points?)?(?![A-Za-z])))?"
     r"(?P<after>\s*(?:per\s+(?:diluted\s+)?share|a share|cents?|shares|employees|people|full-time)(?![A-Za-z]))?",
+    re.IGNORECASE,
+)
+# "$10 to $12 million": the first figure takes the unit of the second
+SHARED_UNIT = re.compile(
+    r"(\$\s?\d[\d,]*(?:\.\d+)?)(\s+(?:to|and)\s+\$\s?\d[\d,]*(?:\.\d+)?\s?(trillion|billion|million|thousand))",
     re.IGNORECASE,
 )
 INCREASE = r"\b(increase[ds]?|rose|risen|rise|grew|grow(?:n|th)?|up|higher|gained)\b"
@@ -61,6 +66,7 @@ def final_answer(answer: str) -> str | None:
 def quantities(text: str) -> list[Quantity]:
     for pattern in NOT_QUANTITIES:
         text = re.sub(pattern, " ", text, flags=re.IGNORECASE)
+    text = SHARED_UNIT.sub(r"\1 \3\2", text)
     found = []
     for m in NUMBER.finditer(text):
         raw = m["num"]
@@ -85,7 +91,8 @@ def quantities(text: str) -> list[Quantity]:
             kind = "scaled"
         else:
             kind = "bare"
-        negative = bool(m["minus"] or m["minus2"] or (m["paren"] and m["pct"]))
+        # "(3)%" is accounting notation for -3%; "(3%)" is just a remark in brackets
+        negative = bool(m["minus"] or m["minus2"] or (m["paren"] and m["close"] and m["pct"]))
         found.append(Quantity(kind, value, negative, "." not in raw))
     return found
 
@@ -156,7 +163,11 @@ def score(question: dict, answer: str, error: str | None = None) -> tuple[str, s
         expected = question["value"]
         candidates = [q for q in found if same_kind(q, expected)]
         hits = [q for q in candidates if matches(q, expected)]
-        if candidates and len(hits) == len(candidates):
+        others = [
+            q for q in candidates
+            if q not in hits and not any(matches(q, v) for v in question.get("also_ok", []))
+        ]
+        if hits and not others:
             return "correct", "value and unit match"
         if hits:
             return "needs_review", "several different values"

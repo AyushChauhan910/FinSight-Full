@@ -112,6 +112,9 @@ CHANGE = {
     ("Decreased by $900 million.", "wrong"),
     ("Decreased by $700 million, or 9%.", "needs_review"),
     ("It did not decrease; it was $700 million.", "needs_review"),
+    ("Decreased by $700 million (6.5%).", "correct"),
+    ("Changed (6.5)% from the prior year.", "correct"),
+    ("Fell from $10,800 to $10,100 million.", "correct"),
 ])
 def test_changes_need_direction_and_size(line, expected):
     assert status(CHANGE, line) == expected
@@ -123,3 +126,10 @@ def test_facts_and_contradictions():
     assert status(question, "North only.") == "needs_review"
     assert status(question, "North and South form one region.") == "wrong"
     assert status(question, "I cannot determine this.") == "wrong"
+
+
+def test_brackets_around_a_percentage_are_not_a_minus_sign():
+    rise = {"type": "comparative", "direction": "increase", "values": [[{"kind": "percent", "value": 6.5, "is_change": True}]]}
+    assert status(rise, "Increased by $700 million (6.5%).") == "needs_review"
+    rise["also_ok"] = [{"kind": "money", "value": 700_000_000, "is_change": True}]
+    assert status(rise, "Increased by $700 million (6.5%).") == "correct"

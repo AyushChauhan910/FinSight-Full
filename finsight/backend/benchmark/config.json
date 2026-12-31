@@ -6,7 +6,8 @@
     "filing_date": "2023-11-03",
     "accession_number": "0000320193-23-000106",
     "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
-    "local_path": "data/raw/AAPL/aapl-20230930.htm"
+    "source": "PDF printed from the URL above in a web browser and supplied by the repository owner",
+    "source_pdf_sha256": "4fd232de3902da7a17b0f370dde31ec567768b0b3d1a21a2d2dcce5403bf5702"
   },
   "embedding_model": "BAAI/bge-small-en-v1.5",
   "chunk_size": 1000,

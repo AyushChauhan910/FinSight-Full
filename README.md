@@ -266,10 +266,14 @@ baselines, and will publish the raw answers so the scores can be re-checked.
 
 Built so far, in `backend/benchmark/`:
 
-- `ingest.py` indexes exactly one filing (accession `0000320193-23-000106`) into its own
-  index, separate from the app's collections. Running it again adds no duplicates.
-  It needs `SEC_USER_AGENT` (your name and contact address, which SEC requires):
-  `python -m benchmark.ingest`
+- `filing.txt` is the text of the fiscal 2023 10-K (accession `0000320193-23-000106`),
+  extracted by `extract.py` from a browser-printed PDF of the SEC page.
+- `ingest.py` indexes exactly that file into its own index, separate from the app's
+  collections: `python -m benchmark.ingest`. Running it again adds no duplicates, and
+  `manifest.json` records the hashes and chunk count.
+- `audit.md` checks all 50 original answers against the filing (37 correct, 8 wrong,
+  4 ambiguous, 1 not in the filing). `qa_v2.json` holds the corrected questions and
+  `CHANGELOG.md` every change. The corrections are awaiting review.
 - `score.py` marks an answer correct, wrong or "needs review" by fixed rules, with no
   model judging. It reads only the `FINAL ANSWER:` line and checks value and unit.
 

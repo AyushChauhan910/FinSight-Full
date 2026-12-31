@@ -1,0 +1,26 @@
+{
+  "accession_number": "0000320193-23-000106",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+  "source": "PDF printed from the URL above in a web browser and supplied by the repository owner",
+  "source_pdf_sha256": "4fd232de3902da7a17b0f370dde31ec567768b0b3d1a21a2d2dcce5403bf5702",
+  "text_sha256": "a6576277ab649c3bec75d85bc496407cdff84c7c021833d9c37065177248b54f",
+  "chunk_count": 296,
+  "chunk_ids_sha256": "d2d70e7a52ed32898e179f6ff04d4584693422e97588e0063637db335afe317a",
+  "chunks_per_section": {
+    "General": 59,
+    "Business Overview": 24,
+    "Risk Factors": 103,
+    "MD&A": 20,
+    "Financial Statements": 90
+  },
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "chunk_size": 1000,
+  "chunk_overlap": 200,
+  "table_blocks": 197,
+  "table_blocks_longer_than_a_chunk": 7,
+  "boilerplate_lines_dropped": {
+    "TABLE OF CONTENTS": 1,
+    "SIGNATURES": 1,
+    "Date: November 2, 2023 | Apple Inc.": 1
+  }
+}
